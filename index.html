@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr" translate="no">
 <head>
 <meta charset="utf-8">
@@ -265,6 +265,16 @@
   <div class="modal-f"><button class="btn ghost" onclick="closeM('mRep')">Annuler</button><button class="btn pri" onclick="busy(this,saveReport)">Enregistrer</button></div>
 </div></div>
 
+<!-- REFUS D'UN RAPPORT -->
+<div class="modal-bg" id="mRefus"><div class="modal" style="width:min(520px,100%)">
+  <div class="modal-h"><h3 id="refusT">Refuser le rapport</h3><button class="x" onclick="closeM('mRefus')" aria-label="Fermer"><i data-lucide="x"></i></button></div>
+  <div class="modal-b">
+    <p class="hint" style="margin:0 0 .4rem">Tu peux laisser une note pour expliquer au trooper pourquoi son rapport est refusé. Elle s'affichera sur le rapport.</p>
+    <div class="field"><label>Note / motif du refus (facultatif)</label><textarea id="refusNote" rows="5" maxlength="1000" placeholder="ex: Rapport incomplet, précise le déroulé de la mission…"></textarea></div>
+  </div>
+  <div class="modal-f"><button class="btn ghost" onclick="closeM('mRefus')">Annuler</button><button class="btn del" onclick="busy(this,confirmRefuse)"><i data-lucide="x"></i>Refuser le rapport</button></div>
+</div></div>
+
 <!-- UNITE -->
 <div class="modal-bg" id="mUnit"><div class="modal">
   <div class="modal-h"><h3 id="mUnitT">Nouvelle unité</h3><button class="x" onclick="closeM('mUnit')" aria-label="Fermer"><i data-lucide="x"></i></button></div>
@@ -320,6 +330,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
+
