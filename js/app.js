@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    ARC TROOPER DASHBOARD v3
    ------------------------------------------------------------
    Site prive : sans connexion Steam, on ne voit que l'ecran de
@@ -390,7 +390,7 @@ function actButtons(r){
   const wait=r.statut==="En attente";
   return `<div class="act">`
     +(isAdmin()?`<label class="disp vchk" title="Admin : cocher pour valider, décocher pour remettre en attente"><input type="checkbox"${r.statut==="Validé"?" checked":""} onchange="toggleValid(${r.id},this)"><span></span><em>Validé</em></label>`:"")
-    +(wait?`<button class="btn sm ok" onclick="busy(this,()=>judgeReport(${r.id},true))" title="Valider"><i data-lucide="check"></i>Valider</button><button class="btn sm del" onclick="busy(this,()=>judgeReport(${r.id},false))" title="Refuser"><i data-lucide="x"></i>Refuser</button>`:"")
+    +(wait?`<button class="btn sm ok" onclick="busy(this,()=>judgeReport(${r.id},true))" title="Valider"><i data-lucide="check"></i>Valider</button><button class="btn sm del" onclick="askRefuse(${r.id})" title="Refuser"><i data-lucide="x"></i>Refuser</button>`:"")
     +`<button class="btn sm" onclick="openReport(${r.id})" title="Modifier"><i data-lucide="pencil"></i></button><button class="btn sm del" onclick="delReport(${r.id})" title="Supprimer"><i data-lucide="trash-2"></i></button></div>`;
 }
 function byLine(r){
@@ -404,6 +404,7 @@ function repItem(r,short){
   return `<div class="item${wait?" wait":""}"><div class="grow">
       <div class="t"><span class="tag">${esc(r.type)}</span> ${esc(r.titre)} ${statTag(r)}</div>
       <div class="m">${byLine(r)}${r.participants?" · avec "+esc(r.participants):""}</div>
+      ${refusLine(r)}
       ${body?(short?`<div class="c">${esc(body)}</div>`:`<div class="tx">${txHtml(body)}</div>`):""}</div>${short?"":actButtons(r)}
   </div>`;
 }
@@ -447,6 +448,27 @@ async function judgeReport(id,ok){
     toast(ok?("Validé"+(n?` · ${n} trooper${n>1?"s":""} passé${n>1?"s":""} en rapport effectué`:"")):"Refusé","ok");loadAll();
   }catch(e){toast(e.message,"err");}
 }
+let _refusId=null;
+function askRefuse(id){
+  if(!isAlpha())return;
+  const r=DB.reports.find(x=>x.id===id);if(!r)return;
+  _refusId=id;
+  $("refusT").textContent=`Refuser « ${r.titre} »`;
+  $("refusNote").value=r.note_refus||"";
+  openM("mRefus");
+}
+async function confirmRefuse(){
+  const id=_refusId;if(!id)return;
+  const note=$("refusNote").value.trim();
+  try{
+    await rpc("tr_judge_report",{p_token:tk(),p_id:id,p_ok:false});
+    await write("tr_reports","update",id,{note_refus:note},"Motif de refus");
+    _refusId=null;closeM("mRefus");toast("Rapport refusé","ok");loadAll();
+  }catch(e){toast(e.message,"err");}
+}
+function refusLine(r){
+  return r.statut==="Refusé"&&r.note_refus?`<div class="m" style="color:var(--bad,#ff6b6b)"><strong>Motif du refus :</strong> ${esc(r.note_refus)}</div>`:"";
+}
 async function toggleValid(id,cb){
   const r=DB.reports.find(x=>x.id===id);
   if(!r||!isAdmin()){cb.checked=!cb.checked;return;}
@@ -485,6 +507,7 @@ function trItem(r,short){
   return `<div class="item${wait?" wait":""}"><div class="grow">
       <div class="t"><span class="tag">${esc(r.training_type||"Entraînement")}</span> ${esc(r.titre)} ${statTag(r)}</div>
       <div class="m">${byLine(r)} · ${ps.length} présent${ps.length>1?"s":""}${r.compte_rapport?" · compte comme rapport":""}</div>
+      ${refusLine(r)}
       ${us.length?`<div class="m"><span class="unit-tags">${us.map(unitPill).join("")}</span></div>`:""}
       ${short?"":`${names.length?`<div class="m">Présents : ${esc(names.join(", "))}</div>`:""}${c?`<div class="tx">${txHtml(r.contenu)}</div>`:""}`}
     </div>${short?"":actButtons(r)}
@@ -739,3 +762,4 @@ function renderJournal(){
   if(SESSION)go(TAB);
   setInterval(()=>{if(SESSION&&!document.hidden&&!document.querySelector(".modal-bg.show"))loadAll();},60000);
 })();
+
